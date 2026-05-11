@@ -33,10 +33,8 @@ export class Storage{
         const dataInputs = JSON.parse(localStorage.getItem(this.#key))||[]
             let score = 0
             this.#questions.forEach((q,index) => {
-                for (const key in dataInputs) {
-                    const selected = dataInputs[key]
-                    if(selected===q.answer) score++
-                }
+                const key = `q${index+1}`
+                if(dataInputs[key]===q.answer) score++
             })
         if(score>=3){
             this.#resultDiv.innerHTML = `نتيجتك: ${score} / ${this.#questions.length} <br> You are pass`;

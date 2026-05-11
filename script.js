@@ -1,12 +1,7 @@
-import {Question} from './modules/Question.js'
+import {Question, MultipleChoiceQuestion, TrueFalseQuestion} from './modules/Question.js'
 import {QuestionList} from './modules/QuestionList.js'
 import { Storage } from './modules/Storage.js'
 const questions = [
-    {
-        question: "ما هي عاصمة فرنسا؟",
-        options: ["باريس", "لندن", "برلين", "مدريد"],
-        answer: "باريس"
-    },
     {
         question: "ما هو أكبر كوكب في مجموعتنا الشمسية؟",
         options: ["الأرض", "المريخ", "المشتري", "زحل"],
@@ -16,6 +11,11 @@ const questions = [
         question: "ما ناتج 5 + 3؟",
         options: ["6", "7", "8", "9"],
         answer: "8"
+    },  
+    {
+        question:"هل باريس عاصمة فرنسا؟" ,
+        options: ["صح","خطأ"],
+        answer: "صح"
     },
     {
         question: "ما هو الرمز الكيميائي للماء؟",
@@ -36,11 +36,16 @@ const storage = new Storage('Answers',quizForm,questions,resultDiv)
 
 document.addEventListener('DOMContentLoaded', e =>{
     questions.forEach((question, index) => {
-        console.log(index+1)
-        const questionObj = new Question(question.question, question.options, question.answer);
-        questionList.append(questionObj.create(index))
-        if(index+1 === questions.length) questionList.append(questionObj.creatButtons())
-    })
+        let questionObj;
+        // إذا كان يوجد خيارات، اعتبره اختيار من متعدد، وإلا اعتبره صح أو خطأ
+        if (question.options && question.options.length > 0) {
+            questionObj = new MultipleChoiceQuestion(question.question, question.options, question.answer, index);
+        } else {
+            questionObj = new TrueFalseQuestion(question.question, question.answer, index);
+        }
+        questionList.append(questionObj.create(index));
+        if(index+1 === questions.length) questionList.append(questionObj.creatButtons());
+    });
         storage.loadAnswers()
         quizForm.addEventListener('change', e =>{
             storage.saveAnswer()
